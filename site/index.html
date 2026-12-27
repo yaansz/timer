@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Timer</title>
+<meta name="description" content="Turn timer for board games. Every tap restarts the countdown.">
+<meta name="theme-color" content="#1d5e33">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Timer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+<header class="top">
+  <button id="openModes" class="chip" aria-haspopup="menu" aria-expanded="false" aria-controls="modeMenu">
+    <span id="modeName"></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+  </button>
+  <span class="spacer"></span>
+  <button id="mute" class="icon-btn" aria-pressed="false" data-i18n-aria="mute">
+    <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+    <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm17.6 0.4L19.2 8 16.8 10.6 14.2 8l-1.4 1.4 2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z"/></svg>
+  </button>
+  <div id="modeMenu" class="menu" role="menu" data-i18n-aria="modes"></div>
+  <button id="openSettings" class="icon-btn" data-i18n-aria="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+  </button>
+</header>
+
+<button id="area"><span id="time">1:00</span><span id="hint"></span></button>
+
+<nav class="controls">
+  <div class="presets">
+    <div class="segmented">
+      <button data-s="30">30s</button><button data-s="60">1 min</button><button data-s="120">2 min</button>
+    </div>
+    <input id="custom" class="field" type="number" min="1" max="3600" inputmode="numeric" data-i18n-placeholder="seconds" data-i18n-aria="customTime">
+  </div>
+  <button id="pause" class="filled" disabled>
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    <span id="pauseLabel"></span>
+  </button>
+</nav>
+</main>
+<div id="scrim"></div>
+
+<!-- Settings: modes and language -->
+<dialog id="settings" class="sheet">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2 data-i18n="settings"></h2><button class="icon-btn" data-close data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
+  <div class="sheet-body">
+  <h3 data-i18n="modes"></h3>
+  <ul id="modeList" class="list"></ul>
+  <button id="newMode" class="tonal" data-i18n="newMode"></button>
+  <h3 data-i18n="language"></h3>
+  <select id="language" class="field">
+    <option value="auto" data-i18n="automatic"></option>
+    <option value="pt-BR">Português</option>
+    <option value="en">English</option>
+  </select>
+  </div>
+</dialog>
+
+<!-- Mode editor -->
+<dialog id="editor" class="sheet">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2 data-i18n="editMode"></h2><button class="icon-btn" data-close data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
+  <div class="sheet-body">
+  <label class="row stacked"><span data-i18n="name"></span><input id="editName" class="field" type="text" maxlength="40" autocomplete="off"></label>
+  <div class="group">
+    <label class="row"><span data-i18n="maxTime"></span><input id="editMax" class="field num" type="number" min="1" max="3600" inputmode="numeric"></label>
+    <label class="row"><span data-i18n="tickInterval"></span><input id="editTick" class="field num" type="number" min="0" max="3600" inputmode="numeric"></label>
+    <label class="row"><span data-i18n="finalStretch"></span><input id="editFinal" class="field num" type="number" min="0" max="3600" inputmode="numeric"></label>
+  </div>
+  <p class="note" data-i18n="zeroDisables"></p>
+  <h3 data-i18n="sounds"></h3>
+  <p id="mutedWarning" class="note" data-i18n="mutedWarning" hidden></p>
+  <div id="editSounds" class="group"></div>
+  <div class="actions">
+    <button id="editDuplicate" class="tonal" data-i18n="duplicate"></button>
+    <button id="editDelete" class="tonal danger" data-i18n="delete"></button>
+    <button class="filled" data-close data-i18n="done"></button>
+  </div>
+  </div>
+</dialog>
+
+<script src="locales/en.js"></script>
+<script src="locales/pt-BR.js"></script>
+<script src="sheets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
