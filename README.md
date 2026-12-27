@@ -38,6 +38,7 @@ site/
 ├── app.js                lógica do app: timer, sons, modos, mudo, idioma
 ├── sw.js                 service worker (offline e atualização)
 ├── manifest.webmanifest  dados de instalação do PWA
+├── og.png                imagem da prévia do link
 └── icons/                ícones do app (normal, maskable e iPhone)
 .github/workflows/deploy.yml   publica site/ no GitHub Pages
 ```
@@ -83,16 +84,13 @@ Os scripts são clássicos (sem `import`) e carregam nesta ordem: `locales/*.js`
 
 **`.github/workflows/deploy.yml`**: em push na `main`, publica a pasta `site/` no GitHub Pages com as actions oficiais (`checkout`, `configure-pages`, `upload-pages-artifact`, `deploy-pages`). Sem build e sem branch `gh-pages`.
 
-## Publicação
+**`og.png`**: imagem da prévia do link (WhatsApp, Telegram etc.), referenciada pelas tags `og:` do `index.html`.
 
-Configuração única no GitHub:
+## Deploy
 
-1. Settings > Pages > Source: **GitHub Actions**.
-2. Em Custom domain, informar `timer.yansz.dev` (com Actions, o arquivo `CNAME` é ignorado).
-3. No DNS, criar um registro `CNAME` de `timer` para `yaansz.github.io`.
-4. Ativar **Enforce HTTPS** (o PWA precisa de HTTPS).
+Cada push na `main` publica a pasta `site/` no GitHub Pages pelo workflow [`deploy.yml`](.github/workflows/deploy.yml).
 
-Depois disso, cada push na `main` publica sozinho.
+Para publicar um fork, em Settings > Pages > Source escolha **GitHub Actions**. Domínio próprio é opcional; o PWA só precisa de HTTPS. Se mudar o endereço, atualize as URLs absolutas das tags `og:` em `site/index.html`.
 
 ## Licença
 
